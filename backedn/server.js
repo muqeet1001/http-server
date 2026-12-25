@@ -1,35 +1,22 @@
-const express = require('express');
-const app = express()
-const port = 3000
+class Rectangle{
+   constructor(width,height,color){
+      this.width = width
+      this.height = height
+      this.color = color
+   }
 
-app.get('/add', (req, res) => {
-    const a = Number(req.query.a)
-    const b = Number(req.query.b)
+   area() {
+      return  this.width * this.height
+   }
+   perimeter() {
+      return 2*(this.width+this.height)
+   }
+    display() {
+      return `the ${this.color}`
+   }
+}
 
-    res.send(`${a + b}`)
-})
-
-app.get('/sub', (req, res) => {
-    const a = Number(req.query.a)
-    const b = Number(req.query.b)
-
-    res.send(`${a - b}`)
-})
-
-app.get('/multi', (req, res) => {
-    const a = Number(req.query.a)
-    const b = Number(req.query.b)
-
-    res.send(`${a * b}`)
-})
-
-app.get('/div', (req, res) => {
-    const a = Number(req.query.a)
-    const b = Number(req.query.b)
-
-    res.send(`${a / b}`)
-})
-
-app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-})
+const rect = new Rectangle(20,10,"red")
+console.log(rect.area());
+console.log(rect.perimeter());
+console.log(rect.display());

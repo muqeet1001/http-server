@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Calculator</title>
+    <title>Notes App</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -13,109 +14,284 @@
 
         body {
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: system-ui, sans-serif;
-            background: #0f172a;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
             color: #f8fafc;
+            padding: 32px 16px;
         }
 
-        .card {
-            width: 340px;
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel {
             background: #1e293b;
-            padding: 24px;
-            border-radius: 12px;
             border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
         }
 
         h2 {
-            text-align: center;
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            color: #e2e8f0;
+        }
+
+        .notes-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             margin-bottom: 16px;
         }
 
-        input {
+        .notes-header h2 {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        input,
+        textarea {
             width: 100%;
-            padding: 10px;
-            margin-bottom: 12px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
             border-radius: 8px;
             border: 1px solid #475569;
             background: #0f172a;
             color: #f8fafc;
-            font-size: 1rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
         }
 
-        .buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-bottom: 16px;
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #38bdf8;
         }
 
         button {
-            padding: 10px;
+            padding: 11px 16px;
             border: none;
             border-radius: 8px;
             background: #38bdf8;
             color: #0f172a;
-            font-size: 1.1rem;
-            font-weight: bold;
+            font-size: 0.95rem;
+            font-weight: 700;
             cursor: pointer;
+            transition: background 0.15s;
         }
 
         button:hover {
             background: #7dd3fc;
         }
 
-        #result {
-            padding: 12px;
-            border-radius: 8px;
+        .create-btn {
+            width: 100%;
+        }
+
+        .refresh-btn {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .refresh-btn:hover {
+            background: #475569;
+        }
+
+        .status {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            min-height: 20px;
+            color: #94a3b8;
+        }
+
+        .status.success {
+            color: #86efac;
+        }
+
+        .status.error {
+            color: #fca5a5;
+        }
+
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .note-card {
             background: #0f172a;
             border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .note-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #38bdf8;
+            margin-bottom: 6px;
+            word-break: break-word;
+        }
+
+        .note-content {
+            font-size: 0.92rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .empty-state {
+            color: #64748b;
             text-align: center;
-            min-height: 44px;
+            padding: 32px 12px;
+            border: 1px dashed #334155;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 720px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h2>Calculator</h2>
+    <div class="container">
+        <!-- Left side: Create Note -->
+        <section class="panel">
+            <h2>Create Note</h2>
+            <form id="noteForm">
+                <label for="title">Title</label>
+                <input id="title" type="text" placeholder="Enter note title" required />
 
-        <input id="a" type="number" step="any" placeholder="First number (a)" />
-        <input id="b" type="number" step="any" placeholder="Second number (b)" />
+                <label for="content">Content</label>
+                <textarea id="content" placeholder="Write your note here..." required></textarea>
 
-        <div class="buttons">
-            <button onclick="calculate('add')">+</button>
-            <button onclick="calculate('sub')">-</button>
-            <button onclick="calculate('multi')">*</button>
-            <button onclick="calculate('div')">/</button>
-        </div>
+                <button type="submit" class="create-btn">Save Note</button>
+            </form>
+            <div id="status" class="status"></div>
+        </section>
 
-        <div id="result">Result will appear here</div>
+        <!-- Right side: Show Notes -->
+        <section class="panel">
+            <div class="notes-header">
+                <h2>Notes</h2>
+                <button type="button" id="refreshBtn" class="refresh-btn">Refresh</button>
+            </div>
+            <div id="notesList" class="notes-list">
+                <div class="empty-state">Loading notes...</div>
+            </div>
+        </section>
     </div>
 
     <script>
-        async function calculate(op) {
-            const a = document.getElementById('a').value;
-            const b = document.getElementById('b').value;
-            const resultEl = document.getElementById('result');
+        const noteForm = document.getElementById('noteForm');
+        const titleInput = document.getElementById('title');
+        const contentInput = document.getElementById('content');
+        const statusEl = document.getElementById('status');
+        const notesListEl = document.getElementById('notesList');
+        const refreshBtn = document.getElementById('refreshBtn');
 
+        const isLiveServer = window.location.port === '5500' || window.location.port === '5501';
+        const apiBase = window.location.protocol === 'file:' || isLiveServer
+            ? 'http://localhost:3000'
+            : '';
+
+        function setStatus(message, type = '') {
+            statusEl.textContent = message;
+            statusEl.className = type ? `status ${type}` : 'status';
+        }
+
+        function renderNotes(notes) {
+            notesListEl.innerHTML = '';
+
+            if (!Array.isArray(notes) || notes.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.textContent = 'No notes yet. Create one on the left!';
+                notesListEl.appendChild(empty);
+                return;
+            }
+
+            notes.forEach((item) => {
+                const card = document.createElement('article');
+                card.className = 'note-card';
+
+                const title = document.createElement('h3');
+                title.className = 'note-title';
+                title.textContent = item.title || 'Untitled';
+
+                const content = document.createElement('p');
+                content.className = 'note-content';
+                content.textContent = item.content || '';
+
+                card.appendChild(title);
+                card.appendChild(content);
+                notesListEl.appendChild(card);
+            });
+        }
+
+        async function fetchNotes() {
             try {
-                const res = await fetch(
-                    `http://localhost:3000/${op}?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`
-                );
-                const data = await res.json();
-
-                if (!res.ok) {
-                    resultEl.textContent = data.error;
-                    return;
-                }
-
-                resultEl.textContent = `Result: ${data.result}`;
+                const res = await axios.get(`${apiBase}/notes`);
+                renderNotes(res.data);
             } catch (err) {
-                resultEl.textContent = 'Error connecting to backend server';
+                notesListEl.innerHTML = '';
+                const errorBox = document.createElement('div');
+                errorBox.className = 'empty-state';
+                errorBox.textContent = 'Could not connect to backend server';
+                notesListEl.appendChild(errorBox);
             }
         }
+
+        async function createNote(event) {
+            event.preventDefault();
+            const title = titleInput.value.trim();
+            const content = contentInput.value.trim();
+
+            if (!title || !content) {
+                setStatus('Please enter both title and content.', 'error');
+                return;
+            }
+
+            try {
+                await axios.post(`${apiBase}/create-note`, { title, content });
+
+                titleInput.value = '';
+                contentInput.value = '';
+                setStatus('Note created!', 'success');
+                await fetchNotes();
+            } catch (err) {
+                setStatus('Error saving note to server.', 'error');
+            }
+        }
+
+        noteForm.addEventListener('submit', createNote);
+        refreshBtn.addEventListener('click', fetchNotes);
+        fetchNotes();
     </script>
 </body>
 </html>
